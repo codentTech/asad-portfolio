@@ -35,8 +35,29 @@ CREATE TRIGGER update_blog_posts_updated_at
   FOR EACH ROW
   EXECUTE FUNCTION update_updated_at_column();
 
--- Disable Row Level Security (RLS) - allowing all operations
-ALTER TABLE blog_posts DISABLE ROW LEVEL SECURITY;
+-- Public reads stay open. Writes require a signed-in user.
+ALTER TABLE blog_posts ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read" ON blog_posts;
+CREATE POLICY "Public read" ON blog_posts
+  FOR SELECT TO anon, authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "Authenticated insert" ON blog_posts;
+CREATE POLICY "Authenticated insert" ON blog_posts
+  FOR INSERT TO authenticated
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Authenticated update" ON blog_posts;
+CREATE POLICY "Authenticated update" ON blog_posts
+  FOR UPDATE TO authenticated
+  USING (true)
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Authenticated delete" ON blog_posts;
+CREATE POLICY "Authenticated delete" ON blog_posts
+  FOR DELETE TO authenticated
+  USING (true);
 
 -- Optional: Create a function to calculate reading time
 CREATE OR REPLACE FUNCTION calculate_reading_time(content_text TEXT)

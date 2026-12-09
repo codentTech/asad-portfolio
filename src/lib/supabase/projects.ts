@@ -1,5 +1,6 @@
 import { createApiClient } from "./api";
 import { Project } from "@/types";
+import { isHiddenProject } from "@/lib/hidden-content";
 
 export async function getAllProjects(): Promise<Project[]> {
   const supabase = createApiClient();
@@ -14,7 +15,7 @@ export async function getAllProjects(): Promise<Project[]> {
     return [];
   }
 
-  return (data || []).map((project) => ({
+  return (data || []).filter((project) => !isHiddenProject(project)).map((project) => ({
     id: project.id,
     title: project.title,
     slug: project.slug,
@@ -43,7 +44,7 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
     .eq("slug", slug)
     .single();
 
-  if (error || !data) {
+  if (error || !data || isHiddenProject(data)) {
     return null;
   }
 
@@ -74,15 +75,14 @@ export async function getFeaturedProjects(): Promise<Project[]> {
     .from("projects")
     .select("*")
     .eq("featured", true)
-    .order("created_at", { ascending: false })
-    .limit(6);
+    .order("created_at", { ascending: false });
 
   if (error) {
     console.error("Error fetching featured projects:", error);
     return [];
   }
 
-  return (data || []).map((project) => ({
+  return (data || []).filter((project) => !isHiddenProject(project)).slice(0, 6).map((project) => ({
     id: project.id,
     title: project.title,
     slug: project.slug,

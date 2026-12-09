@@ -28,6 +28,8 @@ INSERT INTO blog_posts (
 ON CONFLICT (slug) DO NOTHING;
 
 -- Blog 2: Revolutionizing Healthcare with M-Health Platforms
+-- Commented out: OGOW Health blog post is hidden from the site. Uncomment to seed it again.
+/*
 INSERT INTO blog_posts (
   title,
   slug,
@@ -52,6 +54,7 @@ INSERT INTO blog_posts (
   true
 )
 ON CONFLICT (slug) DO NOTHING;
+*/
 
 -- Blog 3: Building SaaS Platforms with AI and Automation
 INSERT INTO blog_posts (

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createApiClient } from "@/lib/supabase/api";
+import { requireAdmin } from "@/lib/supabase/admin";
 import { generateSlug } from "@/lib/utils";
 
 // GET - Fetch all services
@@ -28,6 +29,10 @@ export async function GET() {
 // POST - Create new service
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireAdmin();
+    if (auth.response) return auth.response;
+    const supabase = auth.supabase;
+
     const body = await request.json();
     const { title, description, icon, features, content, image, featured } = body;
 
@@ -38,7 +43,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const supabase = createApiClient();
     const slug = body.slug || generateSlug(title);
 
     // Check if slug already exists

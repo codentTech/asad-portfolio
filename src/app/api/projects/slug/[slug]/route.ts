@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createApiClient } from "@/lib/supabase/api";
+import { isHiddenProject } from "@/lib/hidden-content";
 
 // GET - Fetch project by slug
 export async function GET(
@@ -15,7 +16,7 @@ export async function GET(
       .eq("slug", params.slug)
       .single();
 
-    if (error || !data) {
+    if (error || !data || isHiddenProject(data)) {
       return NextResponse.json(
         { error: "Project not found" },
         { status: 404 }

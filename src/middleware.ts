@@ -31,15 +31,21 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  // Refresh session if expired
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const isWrite =
+    request.method !== "GET" &&
+    request.method !== "HEAD" &&
+    request.method !== "OPTIONS";
+
+  if (request.nextUrl.pathname.startsWith("/api") && isWrite && !user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   // Protect admin routes
   if (request.nextUrl.pathname.startsWith("/admin")) {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
     if (!user && request.nextUrl.pathname !== "/admin/login") {
       return NextResponse.redirect(new URL("/admin/login", request.url));
     }

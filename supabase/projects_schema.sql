@@ -30,5 +30,26 @@ CREATE TRIGGER update_projects_updated_at
   FOR EACH ROW
   EXECUTE FUNCTION update_updated_at_column();
 
--- Disable Row Level Security (RLS) - allowing all operations
-ALTER TABLE projects DISABLE ROW LEVEL SECURITY;
+-- Public reads stay open. Writes require a signed-in user.
+ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read" ON projects;
+CREATE POLICY "Public read" ON projects
+  FOR SELECT TO anon, authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "Authenticated insert" ON projects;
+CREATE POLICY "Authenticated insert" ON projects
+  FOR INSERT TO authenticated
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Authenticated update" ON projects;
+CREATE POLICY "Authenticated update" ON projects
+  FOR UPDATE TO authenticated
+  USING (true)
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Authenticated delete" ON projects;
+CREATE POLICY "Authenticated delete" ON projects
+  FOR DELETE TO authenticated
+  USING (true);

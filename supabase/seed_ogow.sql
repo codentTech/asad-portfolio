@@ -1,6 +1,7 @@
 -- Seeder for OGOW Health Project
--- Run this SQL script in your Supabase SQL Editor to add the OGOW Health project
+-- Commented out: OGOW Health is hidden from the site. The row is kept; uncomment to seed it again.
 
+/*
 INSERT INTO projects (
   title,
   slug,
@@ -46,4 +47,5 @@ INSERT INTO projects (
   'OGOW Health successfully delivered an award-winning platform that transformed healthcare delivery in underserved communities. The platform digitized medical records, improving data accessibility and reducing loss. It enabled real-time immunization tracking and government reporting, enhancing public health monitoring. The offline functionality ensured access in low-resource areas, while the modern architecture (React + NestJS) improved performance, security, and scalability. The codebase revamp and mentorship of junior developers established a robust foundation for future growth. The platform now serves healthcare providers, caregivers, and governments, making quality healthcare more accessible to underserved populations.',
   true
 );
+*/
 

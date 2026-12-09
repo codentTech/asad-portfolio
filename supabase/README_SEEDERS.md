@@ -21,7 +21,10 @@ If you prefer running via command line:
 npx tsx scripts/seed-propertyaxis.ts
 ```
 
+<!--
 ## OGOW Health Seeder
+
+Commented out: OGOW Health is hidden from the site. Uncomment this section to seed it again.
 
 ### Option 1: SQL Script (Recommended)
 
@@ -39,6 +42,7 @@ If you prefer running via command line:
 # Make sure you have tsx installed (or use ts-node)
 npx tsx scripts/seed-ogow.ts
 ```
+-->
 
 ## Quick Steps Seeder
 
@@ -212,12 +216,12 @@ This seeder adds the following services:
 2. Go to SQL Editor
 3. Copy and paste the contents of `seed_blogs.sql`
 4. Run the query
-5. All 6 blog posts will be added to your blog_posts table
+5. The blog posts will be added to your blog_posts table. The OGOW Health post is commented out in the script.
 
 This seeder adds blog posts related to portfolio projects:
 
 - Building AI-Driven Real Estate Platforms: Lessons from PropertyAxis
-- Revolutionizing Healthcare Access: Building OGOW Health for Underserved Communities
+<!-- - Revolutionizing Healthcare Access: Building OGOW Health for Underserved Communities -->
 - Building Comprehensive SaaS Platforms: The WORK HIVE Story
 - Building HIPAA-Compliant Telepsychiatry Platforms: MY PSYCHIATRIST Case Study
 - Connecting Travelers and Agents: Building Travel-Expert Platform

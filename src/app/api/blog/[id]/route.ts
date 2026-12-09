@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createApiClient } from "@/lib/supabase/api";
+import { requireAdmin } from "@/lib/supabase/admin";
 import { calculateReadingTime, generateSlug } from "@/lib/utils";
+import { isHiddenBlogPost } from "@/lib/hidden-content";
 
 // GET - Fetch single blog post
 export async function GET(
@@ -16,7 +18,7 @@ export async function GET(
       .eq("id", params.id)
       .single();
 
-    if (error || !data) {
+    if (error || !data || isHiddenBlogPost(data)) {
       return NextResponse.json(
         { error: "Blog post not found" },
         { status: 404 }
@@ -38,6 +40,10 @@ export async function PUT(
   { params }: { params: { id: string } }
 ) {
   try {
+    const auth = await requireAdmin();
+    if (auth.response) return auth.response;
+    const supabase = auth.supabase;
+
     const body = await request.json();
     const { title, excerpt, content, image, author, publishedAt, tags, featured, slug } = body;
 
@@ -48,7 +54,6 @@ export async function PUT(
       );
     }
 
-    const supabase = createApiClient();
     const readingTime = calculateReadingTime(content);
 
     const updateData: any = {
@@ -108,7 +113,9 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   try {
-    const supabase = createApiClient();
+    const auth = await requireAdmin();
+    if (auth.response) return auth.response;
+    const supabase = auth.supabase;
 
     const { error } = await supabase
       .from("blog_posts")

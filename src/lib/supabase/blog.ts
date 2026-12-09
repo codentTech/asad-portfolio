@@ -1,6 +1,7 @@
 import { createApiClient } from './api'
 import { BlogPost } from '@/types'
 import { calculateReadingTime } from '../utils'
+import { isHiddenBlogPost } from '@/lib/hidden-content'
 
 export async function getAllBlogPosts(): Promise<BlogPost[]> {
   const supabase = createApiClient()
@@ -15,7 +16,7 @@ export async function getAllBlogPosts(): Promise<BlogPost[]> {
     return []
   }
 
-  return (data || []).map((post) => ({
+  return (data || []).filter((post) => !isHiddenBlogPost(post)).map((post) => ({
     id: post.id,
     title: post.title,
     slug: post.slug,
@@ -39,7 +40,7 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> 
     .eq('slug', slug)
     .single()
 
-  if (error || !data) {
+  if (error || !data || isHiddenBlogPost(data)) {
     return null
   }
 
@@ -66,14 +67,13 @@ export async function getFeaturedBlogPosts(): Promise<BlogPost[]> {
     .select('*')
     .eq('featured', true)
     .order('published_at', { ascending: false })
-    .limit(3)
 
   if (error) {
     console.error('Error fetching featured blog posts:', error)
     return []
   }
 
-  return (data || []).map((post) => ({
+  return (data || []).filter((post) => !isHiddenBlogPost(post)).slice(0, 3).map((post) => ({
     id: post.id,
     title: post.title,
     slug: post.slug,

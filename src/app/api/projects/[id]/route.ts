@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createApiClient } from "@/lib/supabase/api";
+import { requireAdmin } from "@/lib/supabase/admin";
 import { generateSlug } from "@/lib/utils";
+import { isHiddenProject } from "@/lib/hidden-content";
 
 // GET - Fetch single project
 export async function GET(
@@ -16,7 +18,7 @@ export async function GET(
       .eq("id", params.id)
       .single();
 
-    if (error || !data) {
+    if (error || !data || isHiddenProject(data)) {
       return NextResponse.json(
         { error: "Project not found" },
         { status: 404 }
@@ -38,6 +40,10 @@ export async function PUT(
   { params }: { params: { id: string } }
 ) {
   try {
+    const auth = await requireAdmin();
+    if (auth.response) return auth.response;
+    const supabase = auth.supabase;
+
     const body = await request.json();
     const { 
       title, 
@@ -62,8 +68,6 @@ export async function PUT(
         { status: 400 }
       );
     }
-
-    const supabase = createApiClient();
 
     const updateData: any = {
       title,
@@ -126,7 +130,9 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   try {
-    const supabase = createApiClient();
+    const auth = await requireAdmin();
+    if (auth.response) return auth.response;
+    const supabase = auth.supabase;
 
     const { error } = await supabase
       .from("projects")

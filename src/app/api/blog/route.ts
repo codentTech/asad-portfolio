@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createApiClient } from "@/lib/supabase/api";
+import { requireAdmin } from "@/lib/supabase/admin";
 import { calculateReadingTime, generateSlug } from "@/lib/utils";
+import { isHiddenBlogPost } from "@/lib/hidden-content";
 
 // GET - Fetch all blog posts
 export async function GET() {
@@ -16,7 +18,9 @@ export async function GET() {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ posts: data || [] });
+    return NextResponse.json({
+      posts: (data || []).filter((post) => !isHiddenBlogPost(post)),
+    });
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to fetch blog posts" },
@@ -28,6 +32,10 @@ export async function GET() {
 // POST - Create new blog post
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireAdmin();
+    if (auth.response) return auth.response;
+    const supabase = auth.supabase;
+
     const body = await request.json();
     const { title, excerpt, content, image, author, publishedAt, tags, featured } = body;
 
@@ -38,7 +46,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const supabase = createApiClient();
     const slug = body.slug || generateSlug(title);
 
     // Check if slug already exists
